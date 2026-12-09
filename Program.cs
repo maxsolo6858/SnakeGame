@@ -1,7 +1,6 @@
 ﻿using System;
+using System.Collections.Generic; // Добавили для работы со списками List
 using System.Threading;
-
-
 
 class Program
 {
@@ -12,106 +11,76 @@ class Program
         Console.SetWindowSize(80, 25);
         Console.SetBufferSize(80, 25);
 
-
-
-
-        int headX = 40;
-        int headY = 12;
-
-
+    
+        List<(int X, int Y)> snake = new List<(int, int)>();
+        
+        
+        snake.Add((40, 12));
+        
+       
+        snake.Add((39, 12)); 
+        snake.Add((38, 12)); 
+     
 
         int directionX = 1;
         int directionY = 0;
 
         while (true)
         {
-
+            
             if (Console.KeyAvailable)
             {
                 ConsoleKeyInfo key = Console.ReadKey(true);
-
-
                 switch (key.Key)
                 {
-                    case ConsoleKey.UpArrow: 
-                    if(directionX != 1)
-                        {
-                            directionX = 0;
-                            directionY = -1;
-                        }
-                        break;
-
-                    case ConsoleKey.DownArrow:
-
-                    if(directionY != -1)
-                        {
-                            directionX = 0;
-                            directionY = 1;
-                        }
-                        break;   
-                    
-                    case ConsoleKey.LeftArrow:
-
-                    if(directionX != 1)
-                        {
-                            directionX = -1;
-                            directionY = 0;
-                        }
-                        break;
-                    
-                    case ConsoleKey.RightArrow:
-                    if(directionX != -1)
-                        {
-                            directionX = 1;
-                            directionY = 0;
-                        }
-                        break;
-
-                        case ConsoleKey.Escape:
-
-                        return;
-
-
-                } 
+                    case ConsoleKey.UpArrow: directionX = 0; directionY = -1; break;
+                    case ConsoleKey.DownArrow: directionX = 0; directionY = 1; break;
+                    case ConsoleKey.LeftArrow: directionX = -1; directionY = 0; break;
+                    case ConsoleKey.RightArrow: directionX = 1; directionY = 0; break;
+                }
             }
 
-            headX = headX + directionX;
-            headY = headY + directionY;
-
-            if(headX <= 0 || headX >= Console.WindowWidth - 1 ||
-            headY <= 0 || headY >= Console.WindowHeight - 1)
-            {
-                Console.Clear();
-                Console.SetCursorPosition(Console.WindowWidth / 2 - 10, 
-                Console.WindowHeight / 2);
-                Console.WriteLine("GAME OVER! Press any key to exit...");
-                Console.ReadKey(true);
-                break;
-            }
+            
+            var head = snake[0];
+            
+            // Вычисляем, где будет новая голова
+            int newHeadX = head.X + directionX;
+            int newHeadY = head.Y + directionY;
+            
+           
+            snake.Insert(0, (newHeadX, newHeadY));
+            
+           
+            snake.RemoveAt(snake.Count - 1);
+         
 
             Console.Clear();
 
-            for(int i = 0; i < Console.WindowWidth; i++)
+            // Рисуем границы (код тот же)
+            for (int i = 0; i < Console.WindowWidth; i++)
             {
                 Console.SetCursorPosition(i, 0);
                 Console.Write('#');
-
                 Console.SetCursorPosition(i, Console.WindowHeight - 1);
                 Console.Write('#');
             }
-
             for (int i = 0; i < Console.WindowHeight; i++)
             {
                 Console.SetCursorPosition(0, i);
                 Console.Write('#');
-
                 Console.SetCursorPosition(Console.WindowWidth - 1, i);
                 Console.Write('#');
             }
 
-            Console.SetCursorPosition(headX, headY);
-            Console.Write('O');
-
+            // === ИЗМЕНЕНИЯ В ОТРИСОВКЕ ===
+            // Рисуем всю змейку в цикле
+            // Переменная segment будет по очереди принимать значения всех элементов списка
+            foreach (var segment in snake)
+            {
+                Console.SetCursorPosition(segment.X, segment.Y);
+                Console.Write('O'); // Каждый сегмент рисуем как O
+            }
+            // ===========================
 
             Thread.Sleep(100);
         }
